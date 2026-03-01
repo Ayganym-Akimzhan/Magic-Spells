@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Playfair+Display:ital,wght@0,400;1,400&display=swap");
+
+      body {
+        background-color: #050505;
+        color: #c4a56a;
+        font-family: "Playfair Display", serif;
+        padding: 50px;
+        display: flex;
+        flex-direction: column;
+        gap: 100px;
+      }
+
+      header {
+        text-align: center;
+        padding-bottom: 30px;
+        border-bottom: 2px solid #c4a56a;
+        line-height: 70px;
+      }
+
+      h1 {
+        font-family: "Cinzel", serif;
+        font-size: 3.5rem;
+        color: #f0e6d2;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        margin: 0;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: 40px auto;
+        padding: 0 20px;
+      }
+
+      .spell-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 40px;
+      }
+
+      .spell-card {
+        background: #121212;
+        padding: 30px;
+        border: 1px solid #2a2a2a;
+        transition: 0.3s ease;
+        position: relative;
+      }
+      .spell-card:hover .empty {
+        display: block;
+      }
+      .empty {
+        position: absolute;
+        display: none;
+        width: 32px;
+        height: 32px;
+        bottom: 25px;
+        right: 20px;
+      }
+      .spell-card:hover {
+        border-color: #c4a56a;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(196, 165, 106);
+      }
+      nav {
+        display: flex;
+        justify-content: space-around;
+      }
+      .par:hover,
+      .featured:hover {
+        color: white;
+      }
+      .right {
+        display: flex;
+        gap: 30px;
+      }
+      .spell-card h2 {
+        color: #f0e6d2;
+        font-family: "Cinzel", serif;
+      }
+      span {
+        font-size: 20px;
+      }
+      .type {
+        background-color: #c4a56a;
+        position: absolute;
+        color: black;
+        padding: 7px;
+        font-family: sans-serif;
+        border-radius: 5px;
+        right: 20px;
+        top: -20px;
+        box-shadow: 0 10px 30px rgba(196, 165, 106);
+      }
+      input {
+        background-color: #121212;
+        width: 250px;
+        height: 45px;
+        padding: 5px;
+        border-radius: 10px;
+        color: white;
+      }
+      select {
+        height: 55px;
+        color: white;
+        border-radius: 10px;
+        padding: 10px;
+        width: 150px;
+        font-size: 15px;
+        background-color: #121212;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="index.html">
+        <img style="width: 200px" src="logo.png" />
+      </a>
+      <input type="text" placeholder="Search spell.." />
+      <div class="right">
+        <p class="par">News & features</p>
+        <p class="par">Experience</p>
+        <p class="par">Sign In</p>
+        <p class="featured">Featured</p>
+      </div>
+      <select>
+        <option value="">All type</option>
+
+        <option value="Charm">Charm</option>
+        <option value="Conjuration">Conjuration</option>
+        <option value="Transfiguration">Transfiguration</option>
+        <option value="DarkCharm">DarkCharm</option>
+        <option value="HealingSpell">HealingSpell</option>
+        <option value="Jinx">Jinx</option>
+        <option value="Curse">Curse</option>
+        <option value="Hex">Hex</option>
+        <option value="CounterSpell">Counter Spell</option>
+      </select>
+    </nav>
+    <header>
+      <div class="header-content">
+        <h1>The Grimoire of Spells</h1>
+        <p style="font-size: 25px">
+          Master the incantations of the wizarding world
+        </p>
+      </div>
+    </header>
+    <main class="container">
+      <div class="spell-grid"></div>
+    </main>
+    <script>
+      const URL = `https://wizard-world-api.herokuapp.com/Spells`;
+      const spellGrid = document.querySelector(".spell-grid");
+      const input = document.querySelector("input");
+      const featured = document.querySelector(".featured");
+      const select = document.querySelector("select");
+
+      async function addSpell() {
+        const value = input.value.trim().toLowerCase();
+        const selectedValue = select.value;
+
+        const promise = await fetch(URL);
+        const data = await promise.json();
+        console.log(data);
+        spellGrid.innerHTML = "";
+
+        for (let i = 0; i < data.length; i++) {
+          const name = data[i].name.toLowerCase().trim();
+          const type = data[i].type;
+
+          const matchedName = name.includes(value);
+          const matchedType = selectedValue === "" || type === selectedValue;
+
+          if (matchedName && matchedType) {
+            const spellCard = document.createElement("div");
+            spellCard.innerHTML = `<div class="spell-card">
+              <img class="empty" src="empty.png" />
+
+             <div class="type">${data[i].type}</div>
+
+
+                <h2>${data[i].name}</h2>
+                <p style="color:white;font-size:20px">
+               <span style="color:cadetblue">
+                  Effect </span> : ${data[i].effect}
+                </p>
+                 <p>
+
+
+
+                <span style="color:cadetblue">
+
+                 Incantation </span> : ${data[i].incantation}
+                </p>
+                <p style="color:cadetblue"> Light :  <span style="color:${data[i].light}">${data[i].light} </span>
+                </p>
+
+
+
+              </div>`;
+            spellGrid.appendChild(spellCard);
+
+            const empty = spellCard.querySelector(".empty");
+            empty.addEventListener("click", () => {
+              empty.src = empty.src.includes("empty.png")
+                ? "full.png"
+                : "empty.png";
+            });
+
+            featured.addEventListener("click", function () {
+              if (empty.src.includes("full.png")) {
+                spellCard.style.display = "block";
+              } else {
+                spellCard.style.display = "none";
+              }
+            });
+          }
+        }
+      }
+
+      addSpell();
+      input.addEventListener("input", addSpell);
+      select.addEventListener("change", addSpell);
+    </script>
+  </body>
+</html>
